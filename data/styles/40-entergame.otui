@@ -1,0 +1,7 @@
+// Nestalia: transparent root for the login form so it floats on the background image
+// instead of sitting inside a StaticMainWindow chrome with title bar + border.
+EnterGameWindow < UIWidget
+  size: 320 320
+  focusable: true
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter

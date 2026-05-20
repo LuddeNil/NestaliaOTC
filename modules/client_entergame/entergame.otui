@@ -1,0 +1,175 @@
+// Nestalia login form.
+//
+// PNG slots under /data/images/login_nestalia/ (replace any to restyle):
+//   frame.png         — decorative frame around the form (9-slice, image-border 18)
+//   input.png         — shared input frame, used by every TextEdit (9-slice, image-border 6)
+//   checkbox.png      — 2 states stacked vertically (off on top, on on bottom)
+//   login_button.png  — 3 states stacked vertically (normal / hover / pressed)
+//
+// All text (labels, button text, checkbox text) is rendered by the engine via
+// tr() so it stays translatable. Restyle text by editing color/font here.
+//
+// Token field stays as a hidden TextEdit so the Lua login logic still works.
+// The server will display a 2FA prompt window if the account requires it.
+
+Panel
+  id: enterGame
+  size: 360 360
+  anchors.horizontalCenter: parent.horizontalCenter
+  anchors.verticalCenter: parent.verticalCenter
+  margin-top: 160
+  focusable: true
+  @onEnter: EnterGame.doLogin()
+
+  // ---- Decorative frame (background) -------------------------------------
+  UIWidget
+    id: loginFrame
+    anchors.fill: parent
+    image-source: /images/login_nestalia/frame
+    image-border: 18
+    phantom: true
+
+  // ---- Account name ------------------------------------------------------
+  Label
+    id: accountLabel
+    !text: tr('Account name')
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    text-auto-resize: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: parent.top
+    margin-top: 28
+
+  TextEdit
+    id: accountNameTextEdit
+    size: 280 36
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: prev.bottom
+    margin-top: 4
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    text-offset: 0 0
+    padding: 6 14 6 14
+    image-source: /images/login_nestalia/input
+    image-border: 6
+    selection-color: #1a0930
+    selection-background-color: #f0d4a0
+
+  // ---- Password ----------------------------------------------------------
+  Label
+    id: passwordLabel
+    !text: tr('Password')
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    text-auto-resize: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: prev.bottom
+    margin-top: 14
+
+  TextEdit
+    id: accountPasswordTextEdit
+    size: 280 36
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: prev.bottom
+    margin-top: 4
+    text-hidden: true
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    text-offset: 0 0
+    padding: 6 14 6 14
+    image-source: /images/login_nestalia/input
+    image-border: 6
+    selection-color: #1a0930
+    selection-background-color: #f0d4a0
+
+  // ---- Token (hidden — kept so the Lua login path still works) -----------
+  TextEdit
+    id: accountTokenTextEdit
+    visible: false
+    width: 0
+    height: 0
+
+  // ---- Hidden server selection panels (kept for Lua logic; no chrome) ----
+  Panel
+    id: serverSelectorPanel
+    visible: false
+    on: false
+    focusable: false
+    height: 0
+
+    ComboBox
+      id: serverSelector
+      visible: false
+      menu-scroll: true
+      @onOptionChange: EnterGame.onServerChange()
+
+  Panel
+    id: customServerSelectorPanel
+    visible: false
+    on: false
+    focusable: false
+    height: 0
+
+    TextEdit
+      id: serverHostTextEdit
+      visible: false
+
+    ComboBox
+      id: clientVersionSelector
+      visible: false
+
+  // ---- Remember password checkbox ----------------------------------------
+  CheckBox
+    id: rememberPasswordBox
+    !text: tr('Remember password')
+    !tooltip: tr('Remember account and password when starts client')
+    size: 200 18
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: accountPasswordTextEdit.bottom
+    margin-top: 18
+    text-offset: 22 0
+    text-align: left
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    image-source: /images/login_nestalia/checkbox
+    image-clip: 0 0 14 14
+    image-rect: 3 3 14 14
+
+    $checked:
+      image-clip: 0 14 14 14
+
+  // ---- LOGIN button ------------------------------------------------------
+  UIButton
+    id: loginButton
+    !text: tr('LOGIN')
+    size: 220 50
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: prev.bottom
+    margin-top: 18
+    font: verdana-11px-antialised
+    color: #f0d4a0
+    text-offset: 0 0
+    text-align: center
+    image-source: /images/login_nestalia/login_button
+    image-clip: 0 0 40 40
+    image-border: 6
+    change-cursor-image: true
+    cursor: pointer
+    @onClick: EnterGame.doLogin()
+
+    $hover !disabled:
+      image-clip: 0 40 40 40
+
+    $pressed:
+      image-clip: 0 80 40 40
+      text-offset: 0 1
+
+  // ---- Server info / connection status (kept so the Lua can write to it) -
+  Label
+    id: serverInfoLabel
+    font: verdana-11px-rounded
+    anchors.top: prev.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    color: #b0e088
+    text-auto-resize: true
